@@ -2,27 +2,32 @@ package server
 
 import (
 	"context"
-	"time"
+	"io"
 )
 
-type Gateway interface {
+type Match struct {
+	Found bool
+	Part  string
+}
+
+type Scorer interface {
 	// false == not found anything useful
 	// true == start + duration
-	Score(context.Context, string) (bool, time.Time, time.Duration)
+	Score(ctx context.Context, text string) (match Match, err error)
 }
 
-type Source interface {
-	Sound(context.Context) ([]byte, error)
+type Sourcer interface {
+	Sound(context.Context) (<-chan io.ReadCloser, error)
 }
 
-type VAD interface {
-	Detected() <-chan []byte
+type Detector interface {
+	Detected(context.Context, io.ReadCloser) (<-chan io.Reader, error)
 }
 
-type STT interface {
-	Text(context.Context, []byte) (string, error)
+type Converter interface {
+	SpeechToText(context.Context, io.Reader) (string, error)
 }
 
-type Sink interface {
+type Flusher interface {
 	Flush(context.Context, string) error
 }
