@@ -2,6 +2,8 @@ package server
 
 import (
 	"context"
+	"io"
+	"sync"
 
 	"github.com/samber/oops"
 )
@@ -30,40 +32,66 @@ func (pipe pipeliner) Start(ctx context.Context) error {
 				return nil
 			}
 
+			// detector manages context timout itself and closes reader
 			detCh, err := pipe.detector.Detected(ctx, rc)
 			if err != nil {
 				return builder.Wrapf(err, "detection failed")
 			}
 
-			for {
-				r, ok := <-detCh
-				if !ok {
-					if ctx.Err() != nil {
-						return nil
-					}
-					return builder.Errorf("couldn't get value from channel")
-				}
-
-				text, err := pipe.converter.SpeechToText(ctx, r)
-				if err != nil {
-					return builder.Wrapf(err, "Speech To Text conversion failed")
-				}
-
-				match, err := pipe.scorer.Score(ctx, text)
-				if err != nil {
-					return builder.Wrapf(err, "couldn't give score to extracted text")
-				}
-				if !match.Found {
-					continue
-				}
-
-				err = pipe.flusher.Flush(ctx, match.Part)
-				if err != nil {
-					return builder.Wrapf(err, "couldn't flush found")
-				}
+			err = pipe.processDetected(ctx, detCh)
+			if err != nil {
+				return err
 			}
-
 		}
+	}
+}
+func (pipe pipeliner) processDetected(ctx context.Context, ch <-chan io.Reader) error {
+	builder := oops.In("process detected")
+	resp := struct {
+		errs []error
+		m    sync.Mutex
+	}{}
 
+	var wg sync.WaitGroup
+	for {
+		select {
+		case <-ctx.Done():
+			wg.Wait()
+			return oops.Join(resp.errs...)
+		case r, ok := <-ch:
+			if !ok {
+				wg.Wait()
+				return oops.Join(resp.errs...)
+			}
+			wg.Go(
+				func() {
+					text, err := pipe.converter.SpeechToText(ctx, r)
+					if err != nil {
+						resp.m.Lock()
+						defer resp.m.Unlock()
+						resp.errs = append(resp.errs, builder.Wrapf(err, "Speech To Text conversion failed"))
+						return
+					}
+
+					match, err := pipe.scorer.Score(ctx, text)
+					if err != nil {
+						resp.m.Lock()
+						defer resp.m.Unlock()
+						resp.errs = append(resp.errs, builder.Wrapf(err, "couldn't give score to extracted text"))
+						return
+					}
+					if !match.Found {
+						return
+					}
+
+					err = pipe.flusher.Flush(ctx, match.Part)
+					if err != nil {
+						resp.m.Lock()
+						defer resp.m.Unlock()
+						resp.errs = append(resp.errs, builder.Wrapf(err, "couldn't flush found"))
+						return
+					}
+				})
+		}
 	}
 }
