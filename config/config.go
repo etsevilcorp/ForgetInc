@@ -1,9 +1,20 @@
 package config
 
+import "time"
+
 type config struct {
-	STTEndpoint    string `toml:"stt"`
-	SourceEndpoint string `toml:"source"`
-	ScorerEndpoint string `toml:"scorer"`
-	VADEndpoint    string `toml:"vad"`
-	ModelEndpoint  string `toml:"model"`
+	STTEndpoint string
+	STTTimeout  time.Duration
+
+	SourceEndpoint string
+	SourceTimeout  time.Duration
+
+	ScorerEndpoint string
+	ScorerTimeout  time.Duration
+
+	VADEndpoint string
+	VADTimeout  time.Duration
+
+	ModelEndpoint string
+	ModelTimeout  time.Duration
 }
