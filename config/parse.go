@@ -20,33 +20,38 @@ func mustEnv(key string) (string, error) {
 func Parse(path string) (*config, error) {
 	builder := oops.In("config parsing")
 
-	STTEndpoint, err := mustEnv("STTEndpoint")
+	STTEndpoint, err := mustEnv("STT_ENDPOINT")
 	if err != nil {
 		return nil, builder.Wrap(err)
 	}
 
-	sourceEndpoint, err := mustEnv("SourceEndpoint")
+	sourceEndpoint, err := mustEnv("SOURCE_ENDPOINT")
 	if err != nil {
 		return nil, builder.Wrap(err)
 	}
 
-	scorerEndpoint, err := mustEnv("ScorerEndpoint")
+	scorerEndpoint, err := mustEnv("SCORER_ENDPOINT")
 	if err != nil {
 		return nil, builder.Wrap(err)
 	}
 
-	VADEndpoint, err := mustEnv("VADEndpoint")
+	VADEndpoint, err := mustEnv("VAD_ENDPOINT")
 	if err != nil {
 		return nil, builder.Wrap(err)
 	}
 
-	modelEndpoint, err := mustEnv("ModelEndpoint")
+	modelEndpoint, err := mustEnv("MODEL_ENDPOINT")
+	if err != nil {
+		return nil, builder.Wrap(err)
+	}
+
+	STTModel, err := mustEnv("STT_MODEL")
 	if err != nil {
 		return nil, builder.Wrap(err)
 	}
 
 	var STTTimeout time.Duration
-	STTTimeoutRaw := os.Getenv("STTTimeout")
+	STTTimeoutRaw := os.Getenv("STT_TIMEOUT")
 	if STTTimeoutRaw == "" {
 		STTTimeout = time.Minute
 	} else {
@@ -57,7 +62,7 @@ func Parse(path string) (*config, error) {
 	}
 
 	var sourceTimeout time.Duration
-	sourceTimeoutRaw := os.Getenv("SourceTimeout")
+	sourceTimeoutRaw := os.Getenv("SOURCE_TIMEOUT")
 	if sourceTimeoutRaw == "" {
 		sourceTimeout = time.Minute
 	} else {
@@ -68,7 +73,7 @@ func Parse(path string) (*config, error) {
 	}
 
 	var scorerTimeout time.Duration
-	scorerTimeoutRaw := os.Getenv("ScorerTimeout")
+	scorerTimeoutRaw := os.Getenv("SCORER_TIMEOUT")
 	if scorerTimeoutRaw == "" {
 		scorerTimeout = time.Minute
 	} else {
@@ -79,7 +84,7 @@ func Parse(path string) (*config, error) {
 	}
 
 	var VADTimeout time.Duration
-	VADTimeoutRaw := os.Getenv("VADTimeout")
+	VADTimeoutRaw := os.Getenv("VAD_TIMEOUT")
 	if VADTimeoutRaw == "" {
 		VADTimeout = time.Minute
 	} else {
@@ -90,7 +95,7 @@ func Parse(path string) (*config, error) {
 	}
 
 	var ModelTimeout time.Duration
-	ModelTimeoutRaw := os.Getenv("ModelTimeout")
+	ModelTimeoutRaw := os.Getenv("MODEL_TIMEOUT")
 	if ModelTimeoutRaw == "" {
 		ModelTimeout = time.Minute
 	} else {
@@ -103,6 +108,8 @@ func Parse(path string) (*config, error) {
 	return &config{
 		STTEndpoint: STTEndpoint,
 		STTTimeout:  STTTimeout,
+		STTToken:    os.Getenv("STTToken"),
+		STTModel:    STTModel,
 
 		SourceEndpoint: sourceEndpoint,
 		SourceTimeout:  sourceTimeout,
