@@ -25,7 +25,7 @@ func Parse(path string) (*config, error) {
 		return nil, builder.Wrap(err)
 	}
 
-	sourceEndpoint, err := mustEnv("SOURCE_ENDPOINT")
+	sourcePort, err := mustEnv("SOURCE_PORT")
 	if err != nil {
 		return nil, builder.Wrap(err)
 	}
@@ -111,8 +111,8 @@ func Parse(path string) (*config, error) {
 		STTToken:    os.Getenv("STTToken"),
 		STTModel:    STTModel,
 
-		SourceEndpoint: sourceEndpoint,
-		SourceTimeout:  sourceTimeout,
+		SourcePort:    sourcePort,
+		SourceTimeout: sourceTimeout,
 
 		ScorerEndpoint: scorerEndpoint,
 		ScorerTimeout:  scorerTimeout,

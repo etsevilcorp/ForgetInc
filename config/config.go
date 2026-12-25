@@ -8,8 +8,8 @@ type config struct {
 	STTToken    string
 	STTModel    string
 
-	SourceEndpoint string
-	SourceTimeout  time.Duration
+	SourcePort    string
+	SourceTimeout time.Duration
 
 	ScorerEndpoint string
 	ScorerTimeout  time.Duration
