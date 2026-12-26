@@ -11,8 +11,6 @@ type Match struct {
 }
 
 type Scorer interface {
-	// false == not found anything useful
-	// true == start + duration
 	Score(ctx context.Context, text string) (match Match, err error)
 }
 
